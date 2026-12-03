@@ -18,8 +18,8 @@ def iniciar_agendador():
     agendador.add_job(
         main,
         trigger=CronTrigger(
-            hour=13,
-            minute=33,
+            hour=9,
+            minute=5,
             timezone="America/Sao_Paulo"
         ),
         id="daily_tech_briefing",
@@ -29,7 +29,7 @@ def iniciar_agendador():
     )
 
     logger.info("Agendador iniciado.")
-    logger.info("Execução programada diariamente às 08:00.")
+    logger.info("Execução programada diariamente às 09:05.")
     logger.info("Fuso horário: America/Sao_Paulo.")
 
     try:
