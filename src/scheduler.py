@@ -3,6 +3,7 @@ from apscheduler.schedulers.blocking import BlockingScheduler
 from apscheduler.triggers.cron import CronTrigger
 
 from main import main
+from logger_config import logger
 
 
 def iniciar_agendador():
@@ -18,7 +19,7 @@ def iniciar_agendador():
         main,
         trigger=CronTrigger(
             hour=13,
-            minute=16,
+            minute=33,
             timezone="America/Sao_Paulo"
         ),
         id="daily_tech_briefing",
@@ -27,21 +28,23 @@ def iniciar_agendador():
         coalesce=True
     )
 
-    print("=" * 55)
-    print("       DAILY TECH BRIEFING - AGENDADOR")
-    print("=" * 55)
-    print("Agendamento configurado com sucesso!")
-    print("Próxima execução diária: 09:00")
-    print("Fuso horário: America/Sao_Paulo")
-    print("\nMantenha este programa em execução.")
-    print("Pressione CTRL + C para encerrar.")
-    print("=" * 55)
+    logger.info("Agendador iniciado.")
+    logger.info("Execução programada diariamente às 08:00.")
+    logger.info("Fuso horário: America/Sao_Paulo.")
 
     try:
         agendador.start()
 
     except (KeyboardInterrupt, SystemExit):
-        print("\nAgendador encerrado.")
+        logger.info("Agendador encerrado pelo usuário.")
+
+    except Exception:
+        logger.exception("Erro inesperado no agendador.")
+
+    finally:
+        if agendador.running:
+            agendador.shutdown()
+        logger.info("Programa do agendador finalizado.")
 
 
 if __name__ == "__main__":
