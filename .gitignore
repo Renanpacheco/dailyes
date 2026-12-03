@@ -50,3 +50,6 @@ htmlcov/
 # Arquivos do sistema operacional
 .DS_Store
 Thumbs.db
+
+# Logs de execução
+logs/
