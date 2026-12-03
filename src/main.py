@@ -2,6 +2,7 @@
 from weather import buscar_previsao, exibir_previsao
 from news_ai import buscar_noticias_ia, exibir_noticias_ia
 from news_games import buscar_noticias_games, exibir_noticias_games
+from logger_config import logger
 
 from telegram_bot import enviar_mensagem
 from config import CHAT_ID
@@ -58,34 +59,67 @@ def montar_mensagem(previsao, noticias_ia, noticias_games):
     return mensagem
 
 
+
+    
 def main():
-    print("\n")
-    print("=" * 55)
-    print("          DAILY TECH BRIEFING")
-    print("=" * 55)
+    logger.info("Iniciando Daily Tech Briefing.")
 
-    print("\n[1/3] Consultando previsão do tempo...")
-    previsao = buscar_previsao()
-    exibir_previsao(previsao)
+    try:
+        print("\n")
+        print("=" * 55)
+        print("          DAILY TECH BRIEFING")
+        print("=" * 55)
 
-    print("\n[2/3] Consultando notícias de IA...")
-    noticias_ia = buscar_noticias_ia()
-    exibir_noticias_ia(noticias_ia)
+        logger.info("Consultando previsão do tempo.")
+        previsao = buscar_previsao()
+        exibir_previsao(previsao)
 
-    print("\n[3/3] Consultando notícias de desenvolvimento de jogos...")
-    noticias_games = buscar_noticias_games()
-    exibir_noticias_games(noticias_games)
+        if previsao:
+            logger.info("Previsão do tempo obtida com sucesso.")
+        else:
+            logger.warning("Não foi possível obter a previsão do tempo.")
 
-    print("\nMontando resumo para o Telegram...")
-    mensagem = montar_mensagem(previsao, noticias_ia, noticias_games)
+        logger.info("Consultando notícias de inteligência artificial.")
+        noticias_ia = buscar_noticias_ia()
+        exibir_noticias_ia(noticias_ia)
 
-    print("Enviando resumo para o Telegram...")
-    enviar_mensagem(CHAT_ID, mensagem)
+        logger.info("Notícias de IA encontradas: %s", len(noticias_ia))
 
-    print("\n")
-    print("=" * 55)
-    print("       DAILY TECH BRIEFING FINALIZADO!")
-    print("=" * 55)
+        logger.info("Consultando notícias de desenvolvimento de jogos.")
+        noticias_games = buscar_noticias_games()
+        exibir_noticias_games(noticias_games)
+
+        logger.info(
+            "Notícias de desenvolvimento de jogos encontradas: %s",
+            len(noticias_games)
+        )
+
+        logger.info("Montando mensagem para o Telegram.")
+        mensagem = montar_mensagem(
+            previsao,
+            noticias_ia,
+            noticias_games
+        )
+
+        logger.info("Enviando resumo para o Telegram.")
+        enviado = enviar_mensagem(CHAT_ID, mensagem)
+
+        if enviado:
+            logger.info("Resumo enviado com sucesso.")
+        else:
+            logger.error("Falha ao enviar o resumo para o Telegram.")
+
+        print("\n")
+        print("=" * 55)
+        print("       DAILY TECH BRIEFING FINALIZADO!")
+        print("=" * 55)
+
+    except Exception:
+        logger.exception("Erro inesperado durante a execução do briefing.")
+
+    finally:
+        logger.info("Execução do Daily Tech Briefing encerrada.")
+
 
 
 if __name__ == "__main__":
